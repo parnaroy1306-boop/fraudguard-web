@@ -66,7 +66,12 @@ export function Shell() {
 
   useEffect(() => setOpen(false), [loc.pathname]);
 
-  const { data: health } = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 60_000, retry: false });
+  const { data: health } = useQuery({
+    queryKey: ["health"],
+    queryFn: api.health,
+    refetchInterval: (q) => (q.state.data && q.state.data.ai !== "ok" ? 5_000 : 60_000),
+    retry: false,
+  });
   const { data: queue } = useQuery({
     queryKey: ["alerts", "badge", staff],
     queryFn: () => api.alerts.list({ scope: staff ? "queue" : "mine", status: "open", pageSize: 1 }),
@@ -162,7 +167,7 @@ export function Shell() {
         {(!online || aiDown) && (
           <p className="status-strip" role="status">
             <WifiSlash size={16} />
-            {online ? "The analysis service is offline, so checks won't run right now." : "You're offline. Checks need a connection."}
+            {online ? "The analysis service is starting up. Checks will work in about a minute." : "You're offline. Checks need a connection."}
           </p>
         )}
         <main className="content" id="main">
